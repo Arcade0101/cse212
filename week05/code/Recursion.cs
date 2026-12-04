@@ -1,27 +1,28 @@
-using System.Collections;
+using System;
+using System.Collections.Generic;
 
 public static class Recursion
 {
     public static int SumSquaresRecursive(int n)
     {
-        // stop when n hits 0 or goes negative
+        // Stop once n drops to 0 or below
         if (n <= 0)
             return 0;
 
-        // square n and add the sum for n - 1
+        // Add n squared to the sum of squares for everything below n
         return (n * n) + SumSquaresRecursive(n - 1);
     }
 
     public static void PermutationsChoose(List<string> results, string letters, int size, string word = "")
     {
-        // once we have enough letters, save the combo
+        // Save the word once it reaches the target length
         if (word.Length == size)
         {
             results.Add(word);
             return;
         }
 
-        // try adding each letter that is not already in word
+        // Try each unused letter next
         for (int i = 0; i < letters.Length; i++)
         {
             char letter = letters[i];
@@ -34,8 +35,8 @@ public static class Recursion
 
     public static decimal CountWaysToClimb(int s, Dictionary<int, decimal>? remember = null)
     {
-        // basic cases for small stair counts
-        if (s == 0)
+        // Handle invalid or starting values
+        if (s <= 0)
             return 0;
         if (s == 1)
             return 1;
@@ -44,36 +45,36 @@ public static class Recursion
         if (s == 3)
             return 4;
 
-        // create cache dictionary on first call
+        // Set up the cache on the first call
         remember ??= new Dictionary<int, decimal>();
 
-        // reuse saved answer if we already solved this s
+        // Return cached result if we already figured out s
         if (remember.ContainsKey(s))
             return remember[s];
 
-        // last step can be 1, 2, or 3 stairs
+        // Last move can be a 1, 2, or 3 step jump
         decimal total = CountWaysToClimb(s - 1, remember)
                       + CountWaysToClimb(s - 2, remember)
                       + CountWaysToClimb(s - 3, remember);
 
-        // save before returning so we don't recompute
+        // Save the answer so we don't redo the work later
         remember[s] = total;
         return total;
     }
 
     public static void WildcardBinary(string pattern, List<string> results)
     {
-        // look for the first *
+        // Find the first wildcard left in the string
         int star = pattern.IndexOf('*');
 
-        // no * left means we have a full binary string
+        // No '*' means we have a complete binary string
         if (star == -1)
         {
             results.Add(pattern);
             return;
         }
 
-        // split around * and try both 0 and 1
+        // Split around '*' and branch with 0 and 1
         string before = pattern[..star];
         string after = pattern[(star + 1)..];
 
@@ -86,16 +87,17 @@ public static class Recursion
         if (currPath == null)
             currPath = new List<ValueTuple<int, int>>();
 
-        // mark current spot as part of this path
+        // Add current spot so we don't step on it again in this path
         currPath.Add((x, y));
 
         if (maze.IsEnd(x, y))
         {
+            // Found the exit, record this path
             results.Add(currPath.AsString());
         }
         else
         {
-            // check right, left, down, up
+            // Try moving right, left, down, and up if valid
             if (maze.IsValidMove(currPath, x + 1, y))
                 SolveMaze(results, maze, x + 1, y, currPath);
             if (maze.IsValidMove(currPath, x - 1, y))
@@ -106,7 +108,7 @@ public static class Recursion
                 SolveMaze(results, maze, x, y - 1, currPath);
         }
 
-        // step back and remove current spot before trying other branches
+        // Remove current spot when backing out to try other routes
         currPath.RemoveAt(currPath.Count - 1);
     }
 }
